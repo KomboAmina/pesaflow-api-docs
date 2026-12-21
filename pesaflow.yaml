@@ -20,6 +20,7 @@ components:
         - phone_number
         - amount
         - reference
+        - callback_url
       properties:
         phone_number:
           type: string
@@ -30,6 +31,10 @@ components:
         reference:
           type: string
           example: "INV-2026-001"
+        callback_url:
+          type: string
+          format: uri
+          example: "https://www.merchant.example"
     ErrorResponse:
       type: object
       properties:
@@ -91,6 +96,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+          
   /payments/{transaction_id}:
     get:
       summary: Returns transaction status.
@@ -115,4 +121,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-              
+
+webhooks:
+  paymentStatusUpdated:
+    post:
+      security: []
+      summary: Payment status has changed.
+      description: Webhook to call when payment status changes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transaction'
+      responses:
+        '200':
+          description: Merchant server acknowledges receipt of the payment status change.
+
