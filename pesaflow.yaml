@@ -1,0 +1,118 @@
+openapi: 3.1.0
+info:
+  title: PesaFlow Mobile Money API
+  version: 1.0.0
+  description: REST API for initiating mobile money STK push requests and verifying transaction status.
+servers:
+  - url: https://pesaflow.example
+    description: Sandbox testing environment
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    PaymentRequest:
+      type: object
+      required:
+        - phone_number
+        - amount
+        - reference
+      properties:
+        phone_number:
+          type: string
+          example: "254712345678"
+        amount:
+          type: number
+          example: 1500
+        reference:
+          type: string
+          example: "INV-2026-001"
+    ErrorResponse:
+      type: object
+      properties:
+        error_code:
+          type: string
+          example: "INVALID_PHONE"
+        message:
+          type: string
+          example: "Phone number must be in 2547XXXXXXXX format."
+    Transaction:
+      type: object
+      required:
+        - transaction_id
+        - phone_number
+        - create_date
+        - current_status
+      properties:
+        transaction_id:
+          type: string
+          example: "adfpoit870382740740"
+        phone_number:
+          type: string
+          example: "254712345678"
+        create_date:
+          type: string
+          format: date-time
+          example: "2026-12-21T23:21:46Z"
+        current_status:
+          type: string
+          enum:
+            - pending
+            - succeeded
+            - failed
+          default: pending
+security:
+  - BearerAuth: []
+
+paths:
+  /payments/stk-push:
+    post:
+      summary: Initiate STK Push payment
+      description: Triggers a payment prompt on the customer's mobile handset.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+      responses:
+        '202':
+          description: Payment prompt accepted and dispatched.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '400':
+          description: Invalid request payload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /payments/{transaction_id}:
+    get:
+      summary: Returns transaction status.
+      description: Initiates a transaction status request.
+      parameters:
+        - in: path
+          name: transaction_id
+          required: true
+          schema:
+            type: string
+          description: Alphanumeric ID of the transaction to get.
+      responses:
+        '200':
+          description: Transaction request sent and received.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '404':
+          description: No transaction information returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              
