@@ -11,10 +11,10 @@ participant PF as PesaFlow API
 participant CH as Customer Handset
 
 MS ->> PF : POST /payments/stk-push request
-PF -->> MS : 202 accepted (current_status: pending)
+PF -->> MS : 202 accepted (current_status = pending)
 PF ->> CH : Display STK Push PIN prompt
 CH ->> PF : Confirm PIN entry
-PF -->> MS : Deliver paymentStatusUpdated webhook (current_status: succeeded)
+PF -->> MS : Deliver paymentStatusUpdated webhook (current_status = succeeded)
 MS ->> PF : 200 OK
 PF -) CH : Here is your receipt
 ```
