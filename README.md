@@ -2,6 +2,8 @@
 
 PesaFlow is a REST API for initiating mobile money STK push payments and receiving real-time webhook notifications.
 
+Live Redoc portal: https://komboamina.github.io/pesaflow-api-docs/
+
 ```mermaid
 sequenceDiagram
 participant MS as Merchant Server
